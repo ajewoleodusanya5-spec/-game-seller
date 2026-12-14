@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ kind }} an account | GAME SELLER{% endblock %}
+{% block content %}
+<div class="form-shell">
+  <div class="eyebrow">{% if kind == 'Trade-in' %}ACCOUNT EXCHANGE{% else %}CUSTOM ACCOUNT SEARCH{% endif %}</div>
+  <h1>{% if kind == 'Trade-in' %}Trade your <span class="gold">account.</span>{% else %}Request an <span class="gold">account.</span>{% endif %}</h1>
+  <p class="form-intro">{% if kind == 'Trade-in' %}Tell us about the account you own and the account you want. The admin will review it and enter all values manually.{% else %}Describe the exact account you're looking for. No picture upload is needed.{% endif %}</p>
+  <form method="post" class="form-card">
+    {% if kind == 'Trade-in' %}<label>Which listed account do you want? <input name="wanted_account" value="{{ request.args.get('wanted','') }}" required placeholder="Account title or description"></label>{% endif %}
+    <label>Game <select name="game" required><option value="">Select a game</option><option>Free Fire</option><option>PUBG Mobile</option><option>Dream League Soccer</option><option>eFootball</option><option>Other</option></select></label>
+    <label>{% if kind == 'Trade-in' %}Describe the account you own{% else %}Describe the account you want{% endif %}<textarea name="account_description" rows="5" required placeholder="Level, emotes, skins, characters, special items and anything important..."></textarea></label>
+    {% if kind == 'Request' %}<label>Your budget (optional) <input name="customer_budget" placeholder="e.g. ₦50,000"></label>{% endif %}
+    <div class="two-fields"><label>Your name <input name="customer_name" required placeholder="Name"></label><label>WhatsApp / phone <input name="contact" required placeholder="Phone number"></label></div>
+    <button class="btn primary wide" type="submit">Submit {{ kind }} ↗</button>
+    <small class="muted">Submitting does not confirm a sale or trade. The admin will review your details and contact you.</small>
+  </form>
+</div>
+{% endblock %}

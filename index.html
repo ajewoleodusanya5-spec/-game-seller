@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow"><i></i> YOUR NEXT ACCOUNT STARTS HERE</div>
+  <h1>FIND YOUR NEXT<br><span class="gold">LEVEL.</span></h1>
+  <p>Explore account listings, tell us exactly what you're looking for, or trade in an eligible account. Every offer is reviewed by our admin team.</p>
+  <div class="hero-actions"><a class="btn primary" href="#accounts">Explore accounts <b>↗</b></a><a class="btn ghost" href="{{ url_for('customer_request') }}">Request an account</a></div>
+  <div class="hero-stats"><div><strong>01</strong><span>Choose a game</span></div><div><strong>02</strong><span>Find your account</span></div><div><strong>03</strong><span>Contact the team</span></div></div>
+  <div class="hero-orb orb-one"></div><div class="hero-orb orb-two"></div>
+</section>
+<section class="section-head" id="accounts"><div><div class="eyebrow">THE COLLECTION</div><h2>Available accounts<span class="gold">.</span></h2><p>Listings and prices are managed by the admin.</p></div><a class="text-link" href="{{ url_for('customer_request') }}">Can't find yours? Request it →</a></section>
+{% if accounts %}
+<div class="account-grid">
+{% for a in accounts %}
+  <article class="account-card">
+    <a class="account-image" href="{{ url_for('account_detail', account_id=a.id) }}">
+      {% if a.image %}<img src="{{ url_for('uploaded_file', filename=a.image) }}" alt="{{ a.title }}">{% else %}<div class="image-placeholder">GS<span>ACCOUNT</span></div>{% endif %}
+      <span class="game-tag">{{ a.game }}</span>
+    </a>
+    <div class="account-info"><h3>{{ a.title }}</h3><div class="specs">
+      {% if a.level %}<span>LEVEL <b>{{ a.level }}</b></span>{% endif %}
+      {% if a.emotes %}<span>EMOTES <b>{{ a.emotes }}</b></span>{% endif %}
+      {% if a.skins %}<span>SKINS <b>{{ a.skins }}</b></span>{% endif %}
+    </div><div class="card-bottom"><strong>{{ a.price }}</strong><a href="{{ url_for('account_detail', account_id=a.id) }}">View account ↗</a></div></div>
+  </article>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty"><div class="empty-icon">✦</div><h3>The collection is getting ready.</h3><p>New account listings will appear here when the admin publishes them.</p><a class="btn primary" href="{{ url_for('customer_request') }}">Request an account</a></div>
+{% endif %}
+<section class="trade-banner"><div><div class="eyebrow">GOT AN ACCOUNT?</div><h2>Trade yours in.</h2><p>Submit your account details for review. The admin decides whether to accept it and manually enters its trade-in value and any remaining balance.</p></div><a class="btn primary" href="{{ url_for('trade_in') }}">Start a trade-in ↗</a></section>
+<section class="fineprint">Only accounts whose transfer is permitted by the relevant game publisher should be listed or traded. GAME SELLER does not process game-account transfers or payments.</section>
+{% endblock %}

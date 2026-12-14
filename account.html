@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ account.title }} | GAME SELLER{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('home') }}">← Back to accounts</a>
+<div class="detail-grid">
+  <div class="detail-photo">{% if account.image %}<img src="{{ url_for('uploaded_file', filename=account.image) }}" alt="{{ account.title }}">{% else %}<div class="image-placeholder">GS</div>{% endif %}</div>
+  <div class="detail-copy"><div class="eyebrow">{{ account.game }} / ACCOUNT DETAILS</div><h1>{{ account.title }}</h1><div class="detail-price">{{ account.price }}</div>
+    <div class="detail-specs">
+      <div><small>LEVEL</small><b>{{ account.level or 'Not specified' }}</b></div>
+      <div><small>EMOTES</small><b>{{ account.emotes or 'Not specified' }}</b></div>
+      <div><small>SKINS</small><b>{{ account.skins or 'Not specified' }}</b></div>
+    </div>
+    <p class="description">{{ account.details or 'Contact the team for more details about this listing.' }}</p>
+    <form class="form-card buy-card" method="post" action="{{ url_for('buy_account', account_id=account.id) }}">
+      <h2>Buy this account</h2>
+      <p class="muted">Send your details to request this account. Payment instructions appear only after admin approval.</p>
+      <label>Your name<input name="customer_name" required placeholder="Your full name"></label>
+      <label>Phone or WhatsApp number<input name="contact" required placeholder="Your contact number"></label>
+      <button class="btn primary wide" type="submit">Request to buy ↗</button>
+    </form>
+    <a class="btn ghost wide" href="{{ url_for('trade_in') }}?wanted={{ account.title|urlencode }}">Trade in your account instead</a>
+    <a class="btn ghost wide" href="{{ url_for('customer_request') }}">Request a different account</a>
+  </div>
+</div>
+{% endblock %}

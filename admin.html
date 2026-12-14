@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard | GAME SELLER{% endblock %}
+{% block content %}
+<div class="admin-head"><div><div class="eyebrow">CONTROL ROOM</div><h1>Admin <span class="gold">dashboard.</span></h1><p>Manage listings, customer requests and trade-in decisions.</p></div><a class="btn ghost" href="{{ url_for('admin_logout') }}">Log out</a></div>
+<section class="admin-panel"><div class="panel-title"><div><div class="eyebrow">NEW LISTING</div><h2>Add an account</h2></div><span class="admin-only">ADMIN ONLY</span></div>
+<form method="post" action="{{ url_for('add_account') }}" enctype="multipart/form-data" class="admin-form">
+  <label>Account picture <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif"><small class="muted">You upload the listing picture here. Maximum 5 MB.</small></label>
+  <div class="two-fields"><label>Game<input name="game" required placeholder="e.g. Game title"></label><label>Listing title<input name="title" required placeholder="e.g. High-level account"></label></div>
+  <div class="three-fields"><label>Level<input name="level" placeholder="e.g. 75"></label><label>Number of emotes<input name="emotes" placeholder="e.g. 35"></label><label>Skins<input name="skins" placeholder="e.g. 20"></label></div>
+  <label>Description<textarea name="details" rows="3" placeholder="Account details and included features"></textarea></label>
+  <label>Selling price (you enter this) <input name="price" required placeholder="e.g. ₦50,000"></label>
+  <button class="btn primary">Publish account ↗</button>
+</form></section>
+<section class="admin-panel"><div class="panel-title"><div><div class="eyebrow">YOUR COLLECTION</div><h2>Account listings</h2></div><span class="count">{{ accounts|length }} listings</span></div>
+{% if accounts %}<div class="admin-list">{% for a in accounts %}<div class="admin-row">
+  <div class="mini-thumb">{% if a.image %}<img src="{{ url_for('uploaded_file', filename=a.image) }}" alt="">{% else %}GS{% endif %}</div>
+  <div class="row-main"><b>{{ a.title }}</b><small>{{ a.game }} · {{ a.price }}</small></div>
+  <form method="post" action="{{ url_for('account_status', account_id=a.id) }}"><select name="status" onchange="this.form.submit()">{% for s in ['Available','Reserved','Sold'] %}<option {% if a.status==s %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></form>
+  <form method="post" action="{{ url_for('delete_account', account_id=a.id) }}" onsubmit="return confirm('Delete this listing?')"><button class="delete-btn">Delete</button></form>
+</div>{% endfor %}</div>{% else %}<p class="muted">No listings yet. Add your first account above.</p>{% endif %}
+</section>
+<section class="admin-panel"><div class="panel-title"><div><div class="eyebrow">SALES</div><h2>Buy requests & payments</h2></div><span class="count">{{ orders|length }} orders</span></div>
+{% if orders %}{% for o in orders %}<article class="submission">
+  <div class="submission-top"><span class="kind-tag">Order #{{ o.id }}</span><span class="muted">{{ o.created_at }}</span></div>
+  <h3>{{ o.game }} — {{ o.account_title }}</h3>
+  <div class="contact-line"><b>{{ o.customer_name }}</b><span>{{ o.contact }}</span></div>
+  <p>Payment reference: {{ o.payment_reference or 'Not submitted' }}</p>
+  <form method="post" action="{{ url_for('update_order', order_id=o.id) }}" class="review-form">
+    <label>Amount to pay<input name="amount" value="{{ o.amount or '' }}" placeholder="Enter amount manually"></label>
+    <label>Order status<select name="status">{% for st in ['Pending','Approved','Declined','Payment Submitted','Paid','Completed'] %}<option {% if o.status==st %}selected{% endif %}>{{ st }}</option>{% endfor %}</select></label>
+    <button class="btn small primary">Save order</button>
+    {% if o.status == 'Pending' %}<small class="muted">Approve the order and enter the amount before the customer can see OPay payment details.</small>{% endif %}
+  </form>
+</article>{% endfor %}{% else %}<p class="muted">No buy requests yet.</p>{% endif %}
+</section>
+<section class="admin-panel"><div class="panel-title"><div><div class="eyebrow">CUSTOMER ACTIVITY</div><h2>Requests & trade-ins</h2></div><span class="count">{{ submissions|length }} submissions</span></div>
+{% if submissions %}{% for s in submissions %}<article class="submission">
+  <div class="submission-top"><span class="kind-tag">{{ s.kind }}</span><span class="muted">#{{ s.id }} · {{ s.created_at }}</span></div>
+  <h3>{{ s.game }}{% if s.wanted_account %} — Wants: {{ s.wanted_account }}{% endif %}</h3>
+  <p>{{ s.account_description }}</p>
+  <div class="contact-line"><b>{{ s.customer_name }}</b><span>{{ s.contact }}</span>{% if s.customer_budget %}<span>Budget: {{ s.customer_budget }}</span>{% endif %}</div>
+  <form method="post" action="{{ url_for('update_submission', submission_id=s.id) }}" class="review-form">
+    <label>Status<select name="status">{% for st in ['Pending','Reviewing','Accepted','Declined','Completed'] %}<option {% if s.status==st %}selected{% endif %}>{{ st }}</option>{% endfor %}</select></label>
+    <label>Trade-in value (manual)<input name="admin_trade_value" value="{{ s.admin_trade_value or '' }}" placeholder="Enter value yourself"></label>
+    <label>Final balance (manual)<input name="final_balance" value="{{ s.final_balance or '' }}" placeholder="Enter balance yourself"></label>
+    <label>Admin note<input name="admin_note" value="{{ s.admin_note or '' }}" placeholder="Internal note"></label>
+    <button class="btn small primary">Save review</button>
+  </form>
+</article>{% endfor %}{% else %}<p class="muted">No customer submissions yet.</p>{% endif %}
+</section>
+<div class="fineprint">All prices, order amounts, trade-in values and final balances are entered manually by you. OPay transfers are verified manually; this site does not process payments automatically.</div>
+{% endblock %}

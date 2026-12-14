@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }} | GAME SELLER{% endblock %}
+{% block content %}
+<div class="form-shell">
+  <div class="eyebrow">ORDER #{{ order.id }}</div><h1>Your order <span class="gold">status.</span></h1>
+  <p class="form-intro">{{ order.game }} — {{ order.account_title }}</p>
+  <section class="form-card">
+    <p><b>Customer:</b> {{ order.customer_name }}</p><p><b>Current status:</b> <span class="gold">{{ order.status }}</span></p>
+    {% if order.status == 'Pending' %}<p class="description">Your buy request has been sent. Please wait while the admin reviews it. Payment details are not available yet.</p>
+    {% elif order.status == 'Declined' %}<p class="description">This request was declined. Please contact the seller if you need more information.</p>
+    {% elif order.status == 'Paid' or order.status == 'Completed' %}<p class="notice success">Payment has been marked {{ order.status|lower }} by the seller. Contact the seller about account delivery.</p>
+    {% elif order.status == 'Approved' or order.status == 'Payment Submitted' %}
+      <h2>OPay transfer details</h2><p class="muted">Pay only the amount shown below for this approved order.</p>
+      <div class="payment-detail"><small>AMOUNT TO PAY</small><strong>{{ order.amount or 'Contact seller for amount' }}</strong></div>
+      <div class="payment-detail"><small>BANK</small><strong>{{ opay_bank }}</strong></div>
+      <div class="payment-detail"><small>ACCOUNT NAME</small><strong>{{ opay_name }}</strong></div>
+      <div class="payment-detail"><small>ACCOUNT NUMBER</small><strong>{{ opay_number }}</strong></div>
+      {% if order.status == 'Approved' %}<form method="post" action="{{ url_for('confirm_payment', token=order.token) }}"><label>Payment reference / transaction ID<input name="payment_reference" required placeholder="Enter your transfer reference"></label><button class="btn primary wide">I HAVE PAID</button></form>
+      {% elif order.status == 'Payment Submitted' %}<p class="notice success">Your payment reference has been submitted. The seller will verify the transfer.</p>{% endif %}
+    {% endif %}
+  </section>
+  <p class="fineprint">Do not pay if the amount or account details look incorrect. Confirm the transfer in your own banking app and keep your receipt.</p>
+  <a class="btn ghost" href="{{ url_for('home') }}">Back to GAME SELLER</a>
+</div>
+{% endblock %}
